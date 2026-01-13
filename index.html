@@ -1,315 +1,466 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Earning Files Downloader</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="//libtl.com/sdk.js" data-zone="10052688" data-sdk="show_10052688" onerror="console.error('Monetag SDK failed to load')"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tap2Rich</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+
+<style>
+  body{margin:0;padding:0;background:#000;font-family:'Segoe UI',sans-serif;color:#fff;overflow:hidden}
+  #top{position:fixed;top:0;left:0;right:0;background:#000;padding:15px;display:flex;justify-content:space-between;align-items:center;z-index:999;box-shadow:0 4px 20px rgba(0,255,255,0.2)}
+  #name{color:#0ff;font-weight:bold;font-size:18px}
+  #pointBox{background:linear-gradient(135deg,#00ffff,#8a2be2);color:#000;padding:10px 25px;border-radius:30px;font-weight:bold;font-size:17px;box-shadow:0 0 25px #0ff}
+  #walletBtn{background:linear-gradient(135deg,#8a2be2,#ff00ff);color:white;padding:12px 28px;border-radius:30px;font-weight:bold;cursor:pointer;border:none;box-shadow:0 0 25px #8a2be2}
+
+  #tapArea{width:290px;height:290px;margin:110px auto 30px;position:relative;
+    background:radial-gradient(circle,#00e0ff,#0066ff,#000);
+    border-radius:50%;cursor:pointer;overflow:hidden;
+    box-shadow:0 0 70px #00ffff,0 0 130px #8a2be2;
+    border:8px solid #00ffff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    animation:glow 3s infinite alternate}
+  @keyframes glow{from{box-shadow:0 0 70px #00ffff,0 0 130px #8a2be2}to{box-shadow:0 0 100px #00ffff,0 0 180px #8a2be2}}
+
+  .tap-main-text{color:#fff;font-size:48px;font-weight:900;letter-spacing:3px;text-shadow:0 0 30px #00ffff}
+  .tap-sub-text{color:#fff;font-size:28px;font-weight:900;margin-top:-10px;text-shadow:0 0 25px #8a2be2}
+  #tapCount{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:82px;font-weight:900;color:#fff;
+    text-shadow:0 0 40px #00ffff,0 0 80px #8a2be2,0 10px 30px #000}
+
+  .plus{position:absolute;font-size:55px;color:#00ffff;font-weight:900;pointer-events:none;
+    animation:fly 1s forwards;text-shadow:0 0 20px #8a2be2}
+  @keyframes fly{to{transform:translateY(-200px) scale(0.4);opacity:0}}
+
+  #energyBar{width:88%;max-width:380px;height:36px;background:#111;border-radius:18px;margin:20px auto;overflow:hidden;
+    border:3px solid #00ffff;box-shadow:0 0 25px rgba(0,255,255,0.6)}
+  #energyFill{height:100%;background:linear-gradient(90deg,#00ffff,#8a2be2);transition:0.4s}
+  #energyText{text-align:center;font-weight:bold;color:#00ffff;font-size:19px;text-shadow:0 0 20px #00ffff}
+
+  #adBtn{background:linear-gradient(135deg,#8a2be2,#ff00ff);color:white;padding:18px 40px;border-radius:35px;
+    font-weight:bold;margin:30px auto;display:block;width:88%;max-width:380px;font-size:20px;
+    box-shadow:0 0 35px #8a2be2;cursor:pointer;border:none}
+
+  #startScreen{position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:1000;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+  #startScreen h1{font-size:58px;background:linear-gradient(135deg,#00ffff,#8a2be2);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900}
+  #startScreen p{font-size:24px;color:#888;margin:40px 0}
+  #startBtn{background:linear-gradient(135deg,#8a2be2,#ff00ff);color:white;padding:22px 90px;border-radius:50px;
+    font-size:28px;font-weight:bold;border:none;box-shadow:0 0 50px #ff00ff;cursor:pointer}
+
+  .screen,.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:999;display:none;overflow-y:auto;padding:70px 15px 20px;box-sizing:border-box}
+  .close{position:absolute;top:15px;right:15px;background:#111;width:50px;height:50px;border-radius:50%;border:2px solid #00ffff;color:#00ffff;font-size:30px;cursor:pointer;z-index:1000}
+
+  .voucher-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+  .voucher{background:#111;border-radius:22px;overflow:hidden;border:2px solid #222;text-align:center;box-shadow:0 8px 25px rgba(0,255,255,0.15)}
+  .v-header{background:linear-gradient(135deg,#8a2be2,#00ffff);padding:14px 10px;color:#000;font-weight:bold;display:flex;align-items:center;justify-content:center;gap:10px}
+  .v-header img{height:28px}
+  .v-header span{font-size:16px}
+  .v-amount{font-size:42px;color:#00ffff;margin:12px 0;text-shadow:0 0 20px #00ffff;font-weight:900}
+  .progress{height:9px;background:#222;border-radius:5px;overflow:hidden;margin:10px 15px}
+  .progress-fill{height:100%;background:linear-gradient(90deg,#00ffff,#8a2be2)}
+  .progress-text{color:#888;font-size:13px;margin-bottom:10px}
+  .redeem-btn{background:#333;color:#888;padding:14px;border-radius:16px;width:85%;margin:10px auto;display:block;font-weight:bold;font-size:17px;cursor:not-allowed;border:none}
+  .redeem-btn.active{background:linear-gradient(135deg,#00ffff,#8a2be2);color:#000;cursor:pointer;box-shadow:0 0 30px #0ff}
+
+  .history-item{background:#111;padding:18px;margin:15px 0;border-radius:16px;border-left:6px solid #00ffff}
+  .history-item.success{border-left-color:#00ff88;background:#001a08}
+  .timer{font-size:22px;color:#ff00ff;font-weight:bold;margin-top:10px;text-align:center}
+  .success-text{color:#00ff88;font-weight:bold;font-size:19px}
+
+  .modal-content{background:#111;padding:40px 30px;border-radius:25px;width:90%;max-width:400px;margin:100px auto 0;text-align:center;border:3px solid #00ffff;box-shadow:0 0 50px rgba(0,255,255,0.4)}
+  .modal input{background:#000;border:2px solid #00ffff;border-radius:12px;padding:16px;color:#fff;margin:12px 0;width:100%;box-sizing:border-box;font-size:17px}
+  .modal button{background:linear-gradient(135deg,#00ffff,#8a2be2);color:#000;padding:16px;border:none;border-radius:12px;font-size:18px;margin-top:10px;width:100%;cursor:pointer;font-weight:bold;box-shadow:0 0 25px #0ff}
+
+  /* Tabs Style - Highlight Active */
+  .tab-container{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:20px 0}
+  .tab-btn{background:#333;color:#aaa;padding:12px 24px;border-radius:30px;font-weight:bold;cursor:pointer;border:none;transition:0.3s;box-shadow:0 0 15px rgba(0,0,0,0.5)}
+  .tab-btn.active{background:linear-gradient(135deg,#00ffff,#8a2be2);color:#000;box-shadow:0 0 30px #00ffff;font-weight:bold}
+</style>
 </head>
 <body>
-  <div style="font-family: Arial, sans-serif; margin: 0; padding: 10px; background: linear-gradient(135deg, #f5f5f5, #e0e0e0); color: #333; overflow-x: hidden;">
-    <div style="background: linear-gradient(90deg, #0088cc, #ff4444); color: white; text-align: center; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: relative; overflow: hidden;">
-      <div style="position: absolute; top: 10px; left: 10px; width: 40px; height: 40px; background: rgba(255,255,255,0.2); border-radius: 50%;"></div>
-      <h1 style="margin: 0; font-size: 24px; text-transform: uppercase; letter-spacing: 1px;">Earning Files Downloader</h1>
-      <p style="margin: 5px 0 0; font-size: 14px; opacity: 0.9;">Watch Ads, Earn & Download Files!</p>
-    </div>
 
-    <div style="max-width: 400px; margin: 20px auto;">
-      <div style="display: flex; justify-content: space-around; background: white; padding: 15px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 20px;">
-        <div style="font-weight: bold; color: #4CAF50; text-align: center; flex: 1; padding: 5px;">
-          <div id="adsProgress" style="width: 50px; height: 50px; background: conic-gradient(#4CAF50 0%, #ddd 0%); border-radius: 50%; position: relative; margin: 0 auto 5px;">
-            <div id="adsLeft" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 12px; white-space: nowrap;">Ads Left: 4</div>
-          </div>
-        </div>
-        <div style="font-weight: bold; color: #4CAF50; text-align: center; flex: 1; padding: 5px;">
-          <div id="usdtProgress" style="width: 50px; height: 50px; background: conic-gradient(#4CAF50 0%, #ddd 0%); border-radius: 50%; position: relative; margin: 0 auto 5px;">
-            <div id="usdtDisplay" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 12px; white-space: nowrap;">Earned: 0 USDT</div>
-          </div>
-        </div>
-      </div>
+<div id="top">
+  <div id="name">Guest</div>
+  <div id="pointBox">Points: <span id="point">0</span></div>
+  <button id="walletBtn" onclick="openWallet()">Wallet</button>
+</div>
 
-      <div style="background: #fff; padding: 10px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; text-align: center;">
-        <select id="withdrawalMethod" style="width: 90%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; margin-bottom: 10px;">
-          <option value="ton">TON Address</option>
-          <option value="payeer">Payeer ID</option>
-        </select>
-        <input id="withdrawalInput" type="text" placeholder="Enter TON Address or Payeer ID" style="width: 90%; padding: 10px; border-radius: 5px; border: 1px solid #ccc; margin-bottom: 10px;">
-        <button id="payoutBtn" disabled style="background: linear-gradient(90deg, #9C27B0, #E040FB); color: white; border: none; padding: 12px 25px; border-radius: 10px; box-shadow: 0 2px 5px rgba(156,39,176,0.3); cursor: pointer; margin-top: 5px;">Payout</button>
-        <p style="font-size: 12px; color: #666;">Minimum withdrawal: 0.1 USDT (TON) / USD (Payeer)</p>
-        <p id="withdrawalStatus" style="font-size: 12px; color: #ff8800;"></p>
-      </div>
+<div id="startScreen">
+  <h1>Tap2Rich</h1>
+  <p>Tap & Earn Gift Cards!</p>
+  <button id="startBtn" onclick="startGame()">START TAPPING</button>
+</div>
 
-      <div style="text-align: center;">
-        <h2 style="color: #0088cc; margin-bottom: 15px; font-size: 20px; text-transform: uppercase;">Available Files</h2>
-        <div style="background: white; border-radius: 15px; padding: 20px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); display: flex; align-items: center; margin-bottom: 20px;">
-          <div style="width: 90px; height: 90px; background: linear-gradient(45deg, #ff6b6b, #4ecdc4); border-radius: 15px; margin-right: 20px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: bold;">📥</div>
-          <div style="flex: 1;">
-            <h3 style="margin: 0; color: #333; font-size: 20px; font-weight: 600;">Top Earning Telegram Mini App Image</h3>
-            <p style="margin: 8px 0; color: #666; font-size: 14px;">Unlock by Watching 4 Ads</p>
-            <button id="watchAdsBtn" style="background: linear-gradient(90deg, #ff4444, #ff8c00); color: white; border: none; padding: 12px 25px; border-radius: 10px; box-shadow: 0 2px 5px rgba(255,68,68,0.3); cursor: pointer; margin-top: 5px;">Watch Ads</button>
-            <button id="downloadBtn" disabled style="background: linear-gradient(90deg, #4CAF50, #00e676); color: white; border: none; padding: 12px 25px; border-radius: 10px; box-shadow: 0 2px 5px rgba(76,175,80,0.3); cursor: not-allowed; opacity: 0.6; margin-top: 5px;">Download & Earn 0.001 USDT</button>
-          </div>
-        </div>
-      </div>
-
-      <div style="text-align: center;">
-        <h2 style="color: #0088cc; margin-bottom: 15px; font-size: 20px; text-transform: uppercase;">Withdrawal History</h2>
-        <div id="withdrawalHistory" style="background: white; border-radius: 15px; padding: 20px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); margin-bottom: 20px; text-align: left;">
-          <p style="color: #666; font-size: 14px;">No withdrawal history yet.</p>
-        </div>
-      </div>
-    </div>
-
-    <div style="position: fixed; bottom: 0; left: 0; width: 100%; background: white; display: flex; justify-content: space-around; padding: 10px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.1);">
-      <button id="profileBtn" style="background: none; border: none; color: #0088cc; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center;">
-        <span style="font-size: 12px;">Profile</span>
-        <div id="profileName">Guest</div>
-      </button>
-      <button id="adsBtn" style="background: none; border: none; color: #0088cc; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center;">
-        <span style="font-size: 12px;">Ads</span>
-      </button>
-      <button id="leaderboardBtn" style="background: none; border: none; color: #0088cc; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center;">
-        <span style="font-size: 12px;">Leaderboard</span>
-      </button>
-      <button id="walletBtn" style="background: none; border: none; color: #0088cc; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center;">
-        <span style="font-size: 12px;">Wallet</span>
-      </button>
-    </div>
-
-    <script>
-      document.addEventListener('DOMContentLoaded', () => {
-        const tg = window.Telegram?.WebApp || { initDataUnsafe: { user: { first_name: 'Guest', id: null } }, ready: () => {}, expand: () => {}, showAlert: alert };
-        const userId = tg.initDataUnsafe.user?.id || 'guest';
-        let usdtEarned = parseFloat(localStorage.getItem(`usdt_${userId}`)) || 0;
-        let adsLeft = 4, adsWatched = 0;
-        const adsPerFile = 4;
-        const usdtPerDownload = 0.001; // 0.001 USDT per download
-        const imageUrl = 'https://via.placeholder.com/400x300?text=Earning+Image';
-        const userName = tg.initDataUnsafe.user ? tg.initDataUnsafe.user.first_name || 'Guest' : 'Guest';
-        document.getElementById('profileName').textContent = userName;
-        const botToken = '8435991981:AAFuT9iE1pEx55bLtZJCgN-YDtm9E3q176M';
-        const channelUsername = 'Downloadearn1';
-
-        const watchAdsBtn = document.getElementById('watchAdsBtn');
-        const downloadBtn = document.getElementById('downloadBtn');
-        const payoutBtn = document.getElementById('payoutBtn');
-        const withdrawalMethod = document.getElementById('withdrawalMethod');
-        const withdrawalInput = document.getElementById('withdrawalInput');
-        const withdrawalStatus = document.getElementById('withdrawalStatus');
-        const withdrawalHistory = document.getElementById('withdrawalHistory');
-
-        // Load withdrawal history from localStorage
-        let withdrawalHistoryData = JSON.parse(localStorage.getItem(`withdrawalHistory_${userId}`)) || [];
-
-        function updatePayoutButton() {
-          const isValidInput = withdrawalInput.value.trim() !== '';
-          payoutBtn.disabled = usdtEarned < 0.01 || !isValidInput;
-          payoutBtn.style.cursor = payoutBtn.disabled ? 'not-allowed' : 'pointer';
-          payoutBtn.style.opacity = payoutBtn.disabled ? '0.6' : '1';
-        }
-
-        function updateUI() {
-          document.getElementById('usdtDisplay').textContent = `Earned: ${usdtEarned.toFixed(3)} USDT`;
-          document.getElementById('adsLeft').textContent = `Ads Left: ${adsLeft}`;
-          const adsProgress = document.getElementById('adsProgress');
-          const usdtProgress = document.getElementById('usdtProgress');
-          adsProgress.style.background = `conic-gradient(#4CAF50 ${((adsPerFile - adsLeft) / adsPerFile) * 100}%, #ddd 0%)`;
-          usdtProgress.style.background = `conic-gradient(#4CAF50 ${Math.min((usdtEarned / 0.1) * 100, 100)}%, #ddd 0%)`;
-          updatePayoutButton();
-          localStorage.setItem(`usdt_${userId}`, usdtEarned);
-          updateWithdrawalHistoryUI();
-        }
-
-        function updateWithdrawalHistoryUI() {
-          if (withdrawalHistoryData.length === 0) {
-            withdrawalHistory.innerHTML = '<p style="color: #666; font-size: 14px;">No withdrawal history yet.</p>';
-            return;
-          }
-          withdrawalHistory.innerHTML = withdrawalHistoryData.map((entry, index) => `
-            <div style="padding: 10px; border-bottom: 1px solid #eee; font-size: 14px;">
-              <p><strong>Date:</strong> ${new Date(entry.timestamp).toLocaleString()}</p>
-              <p><strong>Method:</strong> ${entry.method}</p>
-              <p><strong>Address/ID:</strong> ${entry.address}</p>
-              <p><strong>Amount:</strong> ${entry.amountUSDT.toFixed(3)} ${entry.method === 'payeer' ? 'USD' : 'USDT'}</p>
-              <p><strong>Status:</strong> <span style="color: ${entry.status === 'Success' ? '#4CAF50' : '#ff8800'}">${entry.status}</span></p>
-            </div>
-          `).join('');
-          localStorage.setItem(`withdrawalHistory_${userId}`, JSON.stringify(withdrawalHistoryData));
-        }
-
-        function sendWithdrawalRequestToTelegram(usdtAmount, address, method) {
-          const methodLabel = method === 'ton' ? 'TON Address' : 'Payeer ID';
-          const currency = method === 'payeer' ? 'USD' : 'USDT';
-          const message = `
-💸 *New Withdrawal Request!*
-👤 *User:* ${userName} (ID: ${userId})
-🏷️ *Method:* ${methodLabel}
-🏷️ *Address/ID:* \`${address}\`
-🪙 *Amount:* ${usdtAmount.toFixed(3)} ${currency}
-⏳ Status: Pending
-          `;
-          fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              chat_id: `@${channelUsername}`,
-              text: message,
-              parse_mode: 'Markdown'
-            })
-          }).then(res => res.json())
-            .then(data => {
-              if (data.ok) tg.showAlert('Withdrawal request sent to Telegram!');
-              else tg.showAlert('Failed to send request to Telegram.');
-            })
-            .catch(err => tg.showAlert('Error sending request to Telegram.'));
-        }
-
-        function sendWithdrawalSuccessToTelegram(usdtAmount, address, method) {
-          const methodLabel = method === 'ton' ? 'TON Address' : 'Payeer ID';
-          const currency = method === 'payeer' ? 'USD' : 'USDT';
-          const message = `
-✅ *Withdrawal Success!*
-👤 *User:* ${userName} (ID: ${userId})
-🏷️ *Method:* ${methodLabel}
-🏷️ *Address/ID:* \`${address}\`
-🪙 *Amount:* ${usdtAmount.toFixed(3)} ${currency}
-🕒 *Completed:* ${new Date().toLocaleString()}
-          `;
-          fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              chat_id: `@${channelUsername}`, // Send to channel for success confirmation
-              text: message,
-              parse_mode: 'Markdown'
-            })
-          }).then(res => res.json())
-            .then(data => {
-              if (!data.ok) console.error('Failed to send success message to Telegram channel.');
-            })
-            .catch(err => console.error('Error sending success message to Telegram:', err));
-        }
-
-        function showAd(callback) {
-          if (typeof show_10052688 === 'function') {
-            show_10052688().then(() => {
-              tg.showAlert('Ad Completed!');
-              callback();
-            }).catch(() => {
-              tg.showAlert('Ad Failed, using demo mode');
-              setTimeout(callback, 2000);
-            });
-          } else {
-            console.error('Monetag SDK not loaded, using demo mode');
-            setTimeout(() => {
-              tg.showAlert('Ad Completed (Demo)');
-              callback();
-            }, 2000);
-          }
-        }
-
-        watchAdsBtn.addEventListener('click', () => {
-          if (adsLeft > 0) {
-            showAd(() => {
-              adsWatched++;
-              adsLeft--;
-              if (adsWatched >= adsPerFile) {
-                downloadBtn.disabled = false;
-                downloadBtn.style.cursor = 'pointer';
-                downloadBtn.style.opacity = '1';
-                tg.showAlert('File Unlocked! Now Download to Earn.');
-                adsWatched = 0;
-              }
-              updateUI();
-              if (adsLeft === 0) {
-                watchAdsBtn.disabled = true;
-                watchAdsBtn.style.cursor = 'not-allowed';
-                watchAdsBtn.style.opacity = '0.6';
-              }
-            });
-          } else {
-            tg.showAlert('No ads left to unlock the file!');
-          }
-        });
-
-        downloadBtn.addEventListener('click', () => {
-          if (!downloadBtn.disabled) {
-            const link = document.createElement('a');
-            link.href = imageUrl;
-            link.download = 'earning_image.png';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            usdtEarned += usdtPerDownload;
-            tg.showAlert(`File Downloaded! Earned ${usdtPerDownload} USDT`);
-            downloadBtn.disabled = true;
-            downloadBtn.style.cursor = 'not-allowed';
-            downloadBtn.style.opacity = '0.6';
-            adsLeft = 4;
-            adsWatched = 0;
-            watchAdsBtn.disabled = false;
-            watchAdsBtn.style.cursor = 'pointer';
-            watchAdsBtn.style.opacity = '1';
-            updateUI();
-          }
-        });
-
-        [withdrawalMethod, withdrawalInput].forEach(element => element.addEventListener('input', updatePayoutButton));
-
-        payoutBtn.addEventListener('click', () => {
-          const method = withdrawalMethod.value;
-          const address = withdrawalInput.value.trim();
-          const usdtRequired = 0.1; // Minimum withdrawal in USDT or USD
-
-          if (!address) {
-            tg.showAlert(`Enter ${method === 'ton' ? 'TON Address' : 'Payeer ID'}!`);
-            return;
-          }
-          if (usdtEarned < usdtRequired) {
-            tg.showAlert(`Minimum withdrawal is 0.1 ${method === 'payeer' ? 'USD' : 'USDT'}. You have ${usdtEarned.toFixed(3)} USDT`);
-            return;
-          }
-
-          // Deduct USDT immediately
-          usdtEarned -= usdtRequired;
-
-          // Add to withdrawal history
-          const withdrawalEntry = {
-            timestamp: Date.now(),
-            method: method,
-            address: address,
-            amountUSDT: usdtRequired,
-            status: 'Pending'
-          };
-          withdrawalHistoryData.push(withdrawalEntry);
-          const withdrawalIndex = withdrawalHistoryData.length - 1;
-
-          withdrawalStatus.textContent = 'Withdrawal Status: ⏳ Pending';
-          payoutBtn.disabled = true;
-
-          // Send initial request to Telegram channel
-          sendWithdrawalRequestToTelegram(usdtRequired, address, method);
-
-          // Set timeout for 12 hours (43,200,000 ms)
-          setTimeout(() => {
-            withdrawalStatus.textContent = 'Withdrawal Status: ✅ Success';
-            withdrawalHistoryData[withdrawalIndex].status = 'Success';
-            tg.showAlert(`Withdrawal of ${usdtRequired.toFixed(3)} ${method === 'payeer' ? 'USD' : 'USDT'} completed!`);
-            sendWithdrawalSuccessToTelegram(usdtRequired, address, method);
-            updateUI();
-          }, 43200000); // 12 hours in milliseconds
-
-          updateUI(); // Update UI immediately after deducting USDT and adding to history
-        });
-
-        document.getElementById('profileBtn').addEventListener('click', () => tg.showAlert(`Profile: Welcome, ${userName}!`));
-        document.getElementById('adsBtn').addEventListener('click', () => tg.showAlert('Ads Section: Watch ads under Available Files!'));
-        document.getElementById('leaderboardBtn').addEventListener('click', () => tg.showAlert('Leaderboard: Coming Soon!'));
-        document.getElementById('walletBtn').addEventListener('click', () => tg.showAlert('Wallet Section: Enter TON address or Payeer ID above.'));
-        updateUI();
-      });
-    </script>
+<div id="gameArea" style="display:none">
+  <div id="tapArea" onclick="tap(event)">
+    <div class="tap-main-text">TAP AND</div>
+    <div class="tap-sub-text">EARN</div>
+    <div id="tapCount">0</div>
   </div>
+  <div id="float"></div>
+  <div id="energyBar"><div id="energyFill"></div></div>
+  <div id="energyText">Energy: <span id="energyNow">10</span>/10<br>
+    <small style="color:#888">Daily: <span id="dailyCount">0</span>/3200</small>
+  </div>
+  <button id="adBtn" onclick="watchAd()">Watch Ad & Recharge Energy</button>
+</div>
+
+<!-- Wallet Screen -->
+<div id="walletScreen" class="screen">
+  <button class="close" onclick="closeScreen()">X</button>
+  <h2 style="text-align:center;color:#00ffff;margin:30px 0">Your Points: <span id="wPoint">0</span></h2>
+  
+  <div class="tab-container">
+    <button class="tab-btn active" onclick="showTab('amazon')">Amazon Gift Card</button>
+    <button class="tab-btn" onclick="showTab('google')">Google Play</button>
+    <button class="tab-btn" onclick="showTab('history')">History</button>
+  </div>
+
+  <div id="amazonTab">
+    <h3 style="text-align:center;color:#0ff;margin:20px 0">Redeem Amazon e-Gift Card</h3>
+    <div class="voucher-grid" id="amazonVouchers"></div>
+  </div>
+
+  <div id="googleTab" style="display:none">
+    <h3 style="text-align:center;color:#0ff;margin:20px 0">Redeem Google Play Gift Card</h3>
+    <div class="voucher-grid" id="googleVouchers"></div>
+  </div>
+
+  <div id="historyTab" style="display:none">
+    <h3 style="text-align:center;color:#0ff;margin:20px 0">Withdrawal History</h3>
+    <div id="historyList" style="margin-top:20px"></div>
+    <div id="cooldownTimer" class="timer" style="display:none">
+      Next withdrawal in: <span id="timerText">00:00:00</span>
+    </div>
+  </div>
+</div>
+
+<!-- Redeem Modal -->
+<div class="modal" id="redeemModal">
+  <div class="modal-content">
+    <h2 style="color:#00ffff" id="modalTitle">Redeem Gift Card</h2>
+    <input type="text" id="redeemName" placeholder="Your Full Name">
+    <input type="email" id="redeemEmail" placeholder="Your Email Address">
+    <button onclick="submitRedeem()">Submit Request</button>
+    <button onclick="closeModal()" style="background:#333;margin-top:10px">Cancel</button>
+  </div>
+</div>
+
+<script>
+Telegram.WebApp.ready();
+Telegram.WebApp.expand();
+
+let AdController = null;
+window.addEventListener("load", () => {
+  if (window.Adsgram) {
+    AdController = window.Adsgram.init({
+      blockId: "19122",
+      debug: false
+    });
+  }
+});
+
+const BOT_TOKEN = "8510745729:AAHIr4lQiAeWoxBLq7QA7PyHcG3jaBZDcZQ";
+const CHANNEL_ID = "@Instanttapreward";
+
+const user = Telegram.WebApp.initDataUnsafe.user || {};
+const userId = user.id ? user.id.toString() : "guest"+Date.now();
+const userName = user.first_name || user.username || "Guest";
+document.getElementById("name").textContent = userName;
+
+const POINT_KEY = "point_"+userId;
+const DAILY_KEY = "daily_tap_"+userId;
+const DATE_KEY = "daily_date_"+userId;
+const WITHDRAW_COUNT_KEY = "withdraw_count_"+userId;
+const WITHDRAW_DATE_KEY = "withdraw_date_"+userId;
+const LAST_WITHDRAW_KEY = "last_withdraw_time_"+userId;
+const HISTORY_KEY = "withdraw_history_"+userId;
+
+let points = parseInt(localStorage.getItem(POINT_KEY)) || 0;
+let energy = 10;
+let todayTaps = 0;
+let selectedAmount = 0;
+let selectedType = "amazon";
+const DAILY_LIMIT = 3200;
+
+const amazonVouchers = [
+  {inr:1, points:200},
+  {inr:5, points:1000},
+  {inr:10, points:2000},
+  {inr:20, points:4000}
+];
+
+const googleVouchers = [
+  {inr:10, points:2000},
+  {inr:20, points:4000},
+  {inr:50, points:10000},
+  {inr:100, points:20000}
+];
+
+const today = new Date().toISOString().split('T')[0];
+if (localStorage.getItem(DATE_KEY) !== today) {
+  todayTaps = 0;
+  localStorage.setItem(DAILY_KEY, "0");
+  localStorage.setItem(DATE_KEY, today);
+  localStorage.setItem(WITHDRAW_COUNT_KEY, "0");
+  localStorage.setItem(WITHDRAW_DATE_KEY, today);
+} else {
+  todayTaps = parseInt(localStorage.getItem(DAILY_KEY)) || 0;
+}
+
+let withdrawHistory = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+
+let lastWithdrawTime = parseInt(localStorage.getItem(LAST_WITHDRAW_KEY)) || 0;
+
+function update() {
+  document.getElementById("point").innerText = points.toLocaleString();
+  document.getElementById("tapCount").innerText = points.toLocaleString();
+  if(document.getElementById("wPoint")) document.getElementById("wPoint").innerText = points.toLocaleString();
+  document.getElementById("energyFill").style.width = (energy/10)*100 + "%";
+  document.getElementById("energyNow").innerText = energy;
+  document.getElementById("dailyCount").innerText = todayTaps;
+  loadVouchers();
+  loadHistory();
+  updateCooldownTimer();
+}
+
+function loadVouchers() {
+  let amazonHtml = "";
+  amazonVouchers.forEach(v => {
+    const progress = Math.min((points / v.points)*100, 100);
+    const unlocked = points >= v.points;
+    amazonHtml += `<div class="voucher">
+      <div class="v-header">
+        <img src="https://1000logos.net/wp-content/uploads/2016/10/Amazon-Logo.png" alt="Amazon" style="height:32px">
+        <span>₹${v.inr} Gift Card</span>
+      </div>
+      <div class="v-amount">₹${v.inr}</div>
+      <div class="progress"><div class="progress-fill" style="width:${progress}%"></div></div>
+      <div class="progress-text">${points.toLocaleString()}/${v.points.toLocaleString()} pts</div>
+      <button class="redeem-btn ${unlocked?'active':''}" ${unlocked?`onclick="openRedeem(${v.inr}, 'amazon')"`:''}>
+        ${unlocked?'Redeem Now':'Locked'}
+      </button>
+    </div>`;
+  });
+  document.getElementById("amazonVouchers").innerHTML = amazonHtml;
+
+  let googleHtml = "";
+  googleVouchers.forEach(v => {
+    const progress = Math.min((points / v.points)*100, 100);
+    const unlocked = points >= v.points;
+    googleHtml += `<div class="voucher">
+      <div class="v-header">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Google_Play_Store_badge_EN.svg/1024px-Google_Play_Store_badge_EN.svg.png" alt="Google Play">
+        <span>₹${v.inr} Gift Card</span>
+      </div>
+      <div class="v-amount">₹${v.inr}</div>
+      <div class="progress"><div class="progress-fill" style="width:${progress}%"></div></div>
+      <div class="progress-text">${points.toLocaleString()}/${v.points.toLocaleString()} pts</div>
+      <button class="redeem-btn ${unlocked?'active':''}" ${unlocked?`onclick="openRedeem(${v.inr}, 'google')"`:''}>
+        ${unlocked?'Redeem Now':'Locked'}
+      </button>
+    </div>`;
+  });
+  document.getElementById("googleVouchers").innerHTML = googleHtml;
+}
+
+function loadHistory() {
+  let html = "";
+  if (withdrawHistory.length === 0) {
+    html = "<p style='text-align:center;color:#888'>No withdrawal history yet</p>";
+  } else {
+    withdrawHistory.slice().reverse().forEach(item => {
+      html += `<div class="history-item success">
+        <div><strong>₹${item.amount} ${item.type === 'amazon' ? 'Amazon' : 'Google Play'} Gift Card</strong></div>
+        <div style="color:#888;font-size:14px">Date: ${item.date}</div>
+        <div class="success-text">Processing (12-24 hours)</div>
+      </div>`;
+    });
+  }
+  document.getElementById("historyList").innerHTML = html;
+}
+
+function updateCooldownTimer() {
+  const now = Date.now();
+  const timeLeft = (lastWithdrawTime + 24*60*60*1000) - now;
+  const timerEl = document.getElementById("cooldownTimer");
+  const textEl = document.getElementById("timerText");
+
+  if (timeLeft > 0) {
+    timerEl.style.display = "block";
+    const hours = Math.floor(timeLeft / (1000*60*60));
+    const mins = Math.floor((timeLeft % (1000*60*60)) / (1000*60));
+    const secs = Math.floor((timeLeft % (1000*60)) / 1000);
+    textEl.innerText = `${hours.toString().padStart(2,'0')}:${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+  } else {
+    timerEl.style.display = "none";
+  }
+}
+
+setInterval(updateCooldownTimer, 1000);
+
+function canWithdraw() {
+  const todayWithdrawDate = localStorage.getItem(WITHDRAW_DATE_KEY);
+  let todayCount = 0;
+  if (todayWithdrawDate === today) {
+    todayCount = parseInt(localStorage.getItem(WITHDRAW_COUNT_KEY)) || 0;
+  }
+  if (todayCount >= 3) {
+    Telegram.WebApp.showAlert("Daily withdrawal limit reached (3 times)! Kal try karo.");
+    return false;
+  }
+
+  const now = Date.now();
+  if (lastWithdrawTime && (now - lastWithdrawTime < 24*60*60*1000)) {
+    Telegram.WebApp.showAlert("24 hours cooldown active hai! Timer dekh lo.");
+    return false;
+  }
+
+  return true;
+}
+
+function submitRedeem() {
+  const name = document.getElementById("redeemName").value.trim();
+  const email = document.getElementById("redeemEmail").value.trim();
+
+  if (!name || !email.includes("@")) {
+    return Telegram.WebApp.showAlert("Valid Name aur Email daal bhai!");
+  }
+
+  if (!canWithdraw()) return;
+
+  let cost = 0;
+  if (selectedType === "amazon") {
+    if (selectedAmount === 1) cost = 200;
+    else if (selectedAmount === 5) cost = 1000;
+    else if (selectedAmount === 10) cost = 2000;
+    else if (selectedAmount === 20) cost = 4000;
+  } else {
+    if (selectedAmount === 10) cost = 2000;
+    else if (selectedAmount === 20) cost = 4000;
+    else if (selectedAmount === 50) cost = 10000;
+    else if (selectedAmount === 100) cost = 20000;
+  }
+
+  if (points < cost) return Telegram.WebApp.showAlert("Points kam hain!");
+
+  points -= cost;
+  localStorage.setItem(POINT_KEY, points);
+
+  let todayCount = parseInt(localStorage.getItem(WITHDRAW_COUNT_KEY)) || 0;
+  todayCount++;
+  localStorage.setItem(WITHDRAW_COUNT_KEY, todayCount.toString());
+  localStorage.setItem(WITHDRAW_DATE_KEY, today);
+
+  const now = Date.now();
+  localStorage.setItem(LAST_WITHDRAW_KEY, now.toString());
+
+  withdrawHistory.push({
+    type: selectedType,
+    amount: selectedAmount,
+    date: new Date().toLocaleString()
+  });
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(withdrawHistory));
+
+  const typeText = selectedType === "amazon" ? "AMAZON E-GIFT CARD" : "GOOGLE PLAY CODE";
+  fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      chat_id: CHANNEL_ID,
+      text: `NEW ₹${selectedAmount} ${typeText}\nUser: ${userName} (${userId})\nName: ${name}\nEmail: ${email}`,
+      parse_mode: "HTML"
+    })
+  });
+
+  Telegram.WebApp.showAlert(`₹${selectedAmount} ${selectedType === 'amazon' ? 'Amazon' : 'Google Play'} request successful!\n12-24 hours mein code milega`);
+  closeModal();
+  update();
+}
+
+function tap(e) {
+  if (energy <= 0 || todayTaps >= DAILY_LIMIT) {
+    if (todayTaps >= DAILY_LIMIT) Telegram.WebApp.showAlert("Daily limit 3200 ho gaya! Kal aana");
+    return;
+  }
+  energy--; points++; todayTaps++;
+  localStorage.setItem(POINT_KEY, points);
+  localStorage.setItem(DAILY_KEY, todayTaps);
+  const p = document.createElement("div"); p.className="plus"; p.innerText="+1";
+  p.style.left = (e.touches?.[0]?.clientX || e.clientX) + "px";
+  p.style.top = (e.touches?.[0]?.clientY || e.clientY) + "px";
+  document.getElementById("float").appendChild(p);
+  setTimeout(() => p.remove(), 1000);
+  Telegram.WebApp.HapticFeedback.impactOccurred("heavy");
+  update();
+}
+
+function watchAd() {
+  const btn = document.getElementById("adBtn");
+  if (!AdController) {
+    Telegram.WebApp.showAlert("Ad network load nahi hua, refresh karo");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Loading Ad...";
+
+  AdController.show()
+    .then((result) => {
+      if (result.done) {
+        energy = 10;
+        update();
+        Telegram.WebApp.showAlert("Ad dekh liya! Energy full ho gayi!");
+      }
+    })
+    .catch(() => {
+      Telegram.WebApp.showAlert("Ad skip ho gaya ya available nahi tha. Thodi der baad try karo");
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.textContent = "Watch Ad & Recharge Energy";
+    });
+}
+
+function startGame() { 
+  document.getElementById("startScreen").style.display="none"; 
+  document.getElementById("gameArea").style.display="block"; 
+  update(); 
+}
+
+function openWallet() { 
+  closeScreen(); 
+  document.getElementById("walletScreen").style.display="block"; 
+  showTab('amazon');
+  update(); 
+}
+
+function closeScreen() { 
+  document.querySelectorAll(".screen,.modal").forEach(el=>el.style.display="none"); 
+}
+
+function closeModal() { 
+  document.getElementById("redeemModal").style.display="none"; 
+}
+
+function openRedeem(inr, type) { 
+  selectedAmount = inr;
+  selectedType = type;
+  document.getElementById("modalTitle").innerText = `Redeem ₹${inr} ${type === 'amazon' ? 'Amazon' : 'Google Play'} Gift Card`;
+  document.getElementById("redeemModal").style.display="flex"; 
+}
+
+function showTab(tab) {
+  document.getElementById("amazonTab").style.display = tab === 'amazon' ? 'block' : 'none';
+  document.getElementById("googleTab").style.display = tab === 'google' ? 'block' : 'none';
+  document.getElementById("historyTab").style.display = tab === 'history' ? 'block' : 'none';
+
+  document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+  document.querySelector(`.tab-btn[onclick="showTab('${tab}')"]`).classList.add("active");
+}
+
+update();
+</script>
 </body>
 </html>
